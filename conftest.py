@@ -4,7 +4,10 @@ from dotenv import load_dotenv
 from playwright.sync_api import expect
 from locators.header_locators import HeaderLocators
 from pages.login_page import LoginPage
+from pages.register_page import RegisterPage
+from pages.dashboard_page import DashboardPage
 from utils.video_recording import attach_video
+from utils.data_generators import generate_user_fullname
 
 load_dotenv()
 
@@ -14,6 +17,7 @@ def context(browser):
     ctx = browser.new_context(
         viewport={"width": 1280, "height": 720},
         record_video_dir="videos/",
+        permissions=["clipboard-read", "clipboard-write"],
     )
     yield ctx
     ctx.close()
@@ -53,4 +57,25 @@ def logged_in_page(page):
     login_page.open_login_page()
     login_page.login_with_env_credentials()
     expect(page.get_by_test_id(HeaderLocators.LOGOUT_BUTTON)).to_be_visible()
+    return page
+
+@pytest.fixture()
+def card_page(page: Page):
+    """Фикстура: регистрирует нового юзера, открывает счёт и выпускает свежую карту"""
+    register_page = RegisterPage(page)
+    login_page = LoginPage(page)
+    dashboard_page = DashboardPage(page)
+    
+    user = generate_user_fullname()
+    register_page.open_register_page().register_new_user(
+        fullname=user["fullname"],
+        email=user["email"],
+        password=user["password"]
+    )
+    login_page.login_with_custom_credentials(
+        email=user["email"],
+        password=user["password"]
+    )
+    dashboard_page.open_account().click_issue_card_button().confirm_issue_card().save_card()
+    
     return page
