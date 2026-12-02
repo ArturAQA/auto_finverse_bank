@@ -21,3 +21,4 @@ class CardRevealLocators:
     COPY_NUMBER_BUTTON = "card-copy-number-button"
     HIDE_BUTTON = "card-hide-button"
     MODAL_CLOSE = "card-modal-close"
+    MODAL_BACKDROP = "div.modal-backdrop"

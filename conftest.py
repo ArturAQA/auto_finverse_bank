@@ -1,7 +1,7 @@
 import allure
 import pytest
 from dotenv import load_dotenv
-from playwright.sync_api import expect
+from playwright.sync_api import Page, expect
 from locators.header_locators import HeaderLocators
 from pages.login_page import LoginPage
 from pages.register_page import RegisterPage
@@ -79,3 +79,23 @@ def card_page(page: Page):
     dashboard_page.open_account().click_issue_card_button().confirm_issue_card().save_card()
     
     return page
+
+@pytest.fixture()
+def recipient_email(page: Page):
+    """Создает получателя со счетом"""
+    register_page = RegisterPage(page)
+    login_page = LoginPage(page)
+    dashboard_page = DashboardPage(page)
+    
+    recipient = generate_user_fullname()
+    register_page.open_register_page().register_new_user(
+        fullname=recipient["fullname"],
+        email=recipient["email"],
+        password=recipient["password"]
+    )
+    login_page.login_with_custom_credentials(
+        email=recipient["email"],
+        password=recipient["password"]
+    )
+    dashboard_page.open_account().click_logout_button()
+    return recipient["email"]

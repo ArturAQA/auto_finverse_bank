@@ -75,7 +75,7 @@ class DashboardPage(BasePage):
     
     def click_outside_modal(self):
         """Кликнуть мимо модального окна"""
-        self.page.mouse.click(10, 10)
+        self.page.locator(CardRevealLocators.MODAL_BACKDROP).click(position={"x": 5, "y": 5})
         return self
     
     def click_card_reveal_button(self):

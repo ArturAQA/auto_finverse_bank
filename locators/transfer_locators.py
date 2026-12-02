@@ -10,3 +10,4 @@ class TransferLocators:
     SUBMIT_BUTTON = "transfer-submit-button"
     STATUS_MESSAGE = "transfer-status-message"
     TRANSFER_FORM = "form"
+    COMMENT_INPUT = "transfer-description-input"
