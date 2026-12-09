@@ -5,7 +5,7 @@ from playwright.sync_api import Page, expect
 from locators.header_locators import HeaderLocators
 from pages.login_page import LoginPage
 from pages.register_page import RegisterPage
-from pages.dashboard_page import DashboardPage
+from pages.dashboard_page import DashboardPage, CardRevealLocators
 from utils.video_recording import attach_video
 from utils.data_generators import generate_user_fullname
 
@@ -99,3 +99,31 @@ def recipient_email(page: Page):
     )
     dashboard_page.open_account().click_logout_button()
     return recipient["email"]
+
+@pytest.fixture()
+def card_details(logged_in_page: Page):
+    """Выпускает свежую карту на аккаунте с балансом, считывает реквизиты и закрывает модалку"""
+    dashboard_page = DashboardPage(logged_in_page)
+    
+    # 1. Выпускаем свежую карту
+    dashboard_page.click_issue_card_button().confirm_issue_card().save_card()
+    
+    # 2. Открываем модалку карты и раскрываем реквизиты
+    dashboard_page.click_card()
+    dashboard_page.click_card_reveal_button()
+    
+    number = logged_in_page.get_by_test_id(CardRevealLocators.NUMBER_VALUE).inner_text().replace(" ", "")
+    cvv = logged_in_page.get_by_test_id(CardRevealLocators.CVV_VALUE).inner_text()
+    expiry = logged_in_page.locator(CardRevealLocators.EXPIRY_VALUE).inner_text()
+    month, year = expiry.split("/")
+    
+    dashboard_page.click_modal_close_button()
+    
+    return {
+        "page": logged_in_page,
+        "number": number,
+        "cvv": cvv,
+        "month": month,
+        "year": year
+    }
+    

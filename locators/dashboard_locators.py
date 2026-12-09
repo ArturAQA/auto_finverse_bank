@@ -22,3 +22,4 @@ class CardRevealLocators:
     HIDE_BUTTON = "card-hide-button"
     MODAL_CLOSE = "card-modal-close"
     MODAL_BACKDROP = "div.modal-backdrop"
+    EXPIRY_VALUE = "div.modal div.bank-card-expiry"
