@@ -1,5 +1,6 @@
 import allure
 import pytest
+import re
 from dotenv import load_dotenv
 from playwright.sync_api import Page, expect
 from locators.header_locators import HeaderLocators
@@ -112,7 +113,10 @@ def card_details(logged_in_page: Page):
     dashboard_page.click_card()
     dashboard_page.click_card_reveal_button()
     
-    number = logged_in_page.get_by_test_id(CardRevealLocators.NUMBER_VALUE).inner_text().replace(" ", "")
+    number_locator = logged_in_page.get_by_test_id(CardRevealLocators.NUMBER_VALUE)
+    expect(number_locator).to_have_text(re.compile(r"\d{4}\s\d{4}\s\d{4}\s\d{4}"))
+    
+    number = number_locator.inner_text().replace(" ", "")
     cvv = logged_in_page.get_by_test_id(CardRevealLocators.CVV_VALUE).inner_text()
     expiry = logged_in_page.locator(CardRevealLocators.EXPIRY_VALUE).inner_text()
     month, year = expiry.split("/")

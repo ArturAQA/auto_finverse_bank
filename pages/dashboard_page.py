@@ -65,7 +65,7 @@ class DashboardPage(BasePage):
     
     def click_card(self):
         """Кликнуть по карте"""
-        self.page.get_by_test_id(DashboardLocators.BANK_CARD).first.click()
+        self.page.get_by_test_id(DashboardLocators.BANK_CARD).last.click()
         return self
     
     def click_modal_close_button(self):
