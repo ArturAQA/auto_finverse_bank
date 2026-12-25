@@ -9,6 +9,8 @@ from pages.register_page import RegisterPage
 from pages.dashboard_page import DashboardPage, CardRevealLocators
 from utils.video_recording import attach_video
 from utils.data_generators import generate_user_fullname
+from api.client import ApiClient
+from config import get_credentials
 
 load_dotenv()
 
@@ -131,3 +133,17 @@ def card_details(logged_in_page: Page):
         "year": year
     }
     
+@pytest.fixture
+def api_client():
+    """Авторизованный API-клиент с гарантированным закрытием сессии"""
+    client = ApiClient()
+    try:
+        email, password = get_credentials()
+        client.login(email, password)
+        yield client
+    finally:
+        try:
+            if client.token:
+                client.logout().raise_for_status()
+        finally:
+            client.close()

@@ -1,3 +1,4 @@
+from uuid import uuid4
 from faker import Faker  # Импортируем Faker для генерации фейковых данных
 
 fake = Faker('ru_RU')  # Создаем экземпляр генератора
@@ -24,3 +25,29 @@ def generate_user_fullname():  # Функция генерации пользо�
         # length=12 - длина пароля
         "fullname": fake.name()
     }
+    
+def generate_register_user():
+    """Валидные данные для регистрации"""
+    return {
+        "email": f"qa-{uuid4().hex}@example.com",
+        "password": f"Qa{uuid4().hex}!",
+        "full_name": fake.name(),
+    }
+    
+def generate_user_with_invalid_email():
+    """Негативная фабрика: невалидный email"""
+    data = generate_register_user()
+    data["email"] = "invalid-email-without-at.com"
+    return data
+
+def generate_user_with_short_password():
+    """Негативная фабрика: короткий пароль"""
+    data = generate_register_user()
+    data["password"] = "Qa123!"
+    return data
+
+def generate_user_with_empty_full_name():
+    """Негативная фабрика: пустое поле full_name"""
+    data = generate_register_user()
+    data["full_name"] = ""
+    return data
