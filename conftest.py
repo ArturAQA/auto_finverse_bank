@@ -135,7 +135,7 @@ def card_details(logged_in_page: Page):
     
 @pytest.fixture
 def api_client():
-    """Авторизованный API-клиент с гарантированным закрытием сессии"""
+    """Авторизованный API-клиент с диагностикой ошибок при закрытии сессии"""
     client = ApiClient()
     try:
         email, password = get_credentials()
@@ -145,5 +145,7 @@ def api_client():
         try:
             if client.token:
                 client.logout().raise_for_status()
+        except Exception as exc:
+            print(f"\n[TEARDOWN WARNING] Не удалось завершить сессию (/auth/logout): {exc}")
         finally:
             client.close()

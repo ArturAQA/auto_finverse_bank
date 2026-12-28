@@ -7,6 +7,8 @@ from config import get_credentials
 
 @pytest.mark.smoke
 @pytest.mark.api
+@allure.title("Валидация контракта профиля")
+@allure.feature("API: профиль")
 def test_my_profile(api_client):
     response = api_client.me()
     
